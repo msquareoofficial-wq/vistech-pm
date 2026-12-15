@@ -2,13 +2,12 @@
 // Powered By Vistech Force
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Mail, Send } from "lucide-react";
 
 const roles = [
-  { label: "Admin", value: "admin" },
   { label: "Production Head", value: "production_head" },
   { label: "IT Head", value: "it_head" },
   { label: "Creative Head", value: "creative_head" },
@@ -16,130 +15,97 @@ const roles = [
   { label: "Designer", value: "designer" },
   { label: "Social Media Manager", value: "smm" },
   { label: "Marketer", value: "marketer" },
+  { label: "Admin", value: "admin" },
 ];
 
-export default function AddMemberPage() {
+export default function InviteMemberPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    role: "developer",
-    phone: "",
-    department: "",
-    hourly_rate_pkr: "3500",
-    hourly_rate_usd: "12.5",
-  });
-
-  function set(field: string, value: string) {
-    setForm((f) => ({ ...f, [field]: value }));
-  }
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("developer");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    const res = await fetch("/api/team", {
+    const res = await fetch("/api/team/invite", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ email, role }),
     });
 
     if (res.ok) {
-      router.push("/team");
-      router.refresh();
+      setSent(true);
     } else {
       const data = await res.json();
-      setError(data.error || "Failed to create member.");
+      setError(data.error || "Failed to send invite.");
       setLoading(false);
     }
   }
 
+  if (sent) {
+    return (
+      <div className="mx-auto max-w-md space-y-6 p-6">
+        <Card>
+          <CardContent className="flex flex-col items-center gap-4 py-10">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
+              <Send className="h-7 w-7 text-green-600 dark:text-green-400" />
+            </div>
+            <div className="text-center">
+              <h2 className="font-semibold text-slate-900 dark:text-white">Invite Sent!</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                An invite email has been sent to <strong>{email}</strong>.<br />
+                They will set their name, designation, and photo when they join.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" onClick={() => { setSent(false); setEmail(""); }}>
+                Invite Another
+              </Button>
+              <Button onClick={() => { router.push("/team"); router.refresh(); }}>
+                Back to Team
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-xl space-y-6 p-6">
+    <div className="mx-auto max-w-md space-y-6 p-6">
       <div>
-        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-          Add Team Member
-        </h1>
-        <p className="text-sm text-slate-500">
-          Create an account for a new member.
-        </p>
+        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Invite Team Member</h1>
+        <p className="text-sm text-slate-500">They will receive an email to set up their profile.</p>
       </div>
 
       <form onSubmit={handleSubmit}>
         <Card>
-          <CardHeader>
-            <CardTitle>Member Info</CardTitle>
-          </CardHeader>
+          <CardHeader><CardTitle>Send Invite</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <Input
-                label="Full Name"
-                placeholder="Ahmed Khan"
-                value={form.name}
-                onChange={(e) => set("name", e.target.value)}
+            <div>
+              <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                <Mail className="h-3.5 w-3.5" /> Email Address
+              </label>
+              <input
+                type="email"
                 required
-              />
-              <Select
-                label="Role"
-                options={roles}
-                value={form.role}
-                onChange={(e) => set("role", e.target.value)}
+                placeholder="ahmed@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-white"
               />
             </div>
 
-            <Input
-              label="Email"
-              type="email"
-              placeholder="ahmed@visteachforce.com"
-              value={form.email}
-              onChange={(e) => set("email", e.target.value)}
-              required
+            <Select
+              label="Role"
+              options={roles}
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
             />
-
-            <Input
-              label="Password"
-              type="password"
-              placeholder="Min 8 characters"
-              value={form.password}
-              onChange={(e) => set("password", e.target.value)}
-              required
-              minLength={8}
-            />
-
-            <div className="grid grid-cols-2 gap-4">
-              <Input
-                label="Phone"
-                placeholder="+92 300 1234567"
-                value={form.phone}
-                onChange={(e) => set("phone", e.target.value)}
-              />
-              <Input
-                label="Department"
-                placeholder="Engineering"
-                value={form.department}
-                onChange={(e) => set("department", e.target.value)}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <Input
-                label="Hourly Rate (PKR)"
-                type="number"
-                value={form.hourly_rate_pkr}
-                onChange={(e) => set("hourly_rate_pkr", e.target.value)}
-              />
-              <Input
-                label="Hourly Rate (USD)"
-                type="number"
-                step="0.5"
-                value={form.hourly_rate_usd}
-                onChange={(e) => set("hourly_rate_usd", e.target.value)}
-              />
-            </div>
 
             {error && (
               <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
@@ -148,15 +114,10 @@ export default function AddMemberPage() {
             )}
 
             <div className="flex items-center justify-end gap-3 pt-2">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => router.back()}
-              >
-                Cancel
-              </Button>
+              <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
               <Button type="submit" loading={loading}>
-                Add Member
+                <Send className="mr-1.5 h-4 w-4" />
+                Send Invite
               </Button>
             </div>
           </CardContent>

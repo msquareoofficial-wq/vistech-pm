@@ -2,7 +2,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password"];
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/onboard"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -49,4 +49,6 @@ export const config = {
     "/((?!_next/static|_next/image|favicon.ico|api/auth|api/health|api/setup|api/reset-pass).*)",
   ],
 };
+
+
 

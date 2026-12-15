@@ -1,5 +1,14 @@
 # Vistech Force — Project OS · DEVLOG
 
+## Sprint 4 — 2026-12-15
+
+### Speed + Gantt
+- Added loading.tsx skeletons for all pages (dashboard, projects, project detail, leaves, reports, settings, documents)
+- Gantt chart on project detail page — planned vs actual bars, today marker
+- Fixed `export const instant` → `export const dynamic = "force-dynamic"` on project detail page
+
+---
+
 ## Sprint 3 — 2026-12-15
 
 ### Auth Fix

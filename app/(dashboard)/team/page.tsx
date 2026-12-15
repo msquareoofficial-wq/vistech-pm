@@ -67,15 +67,20 @@ export default async function TeamPage() {
             <Card key={member.id} className="hover:shadow-md transition-shadow">
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${avatarColors[i % avatarColors.length]}`}
-                  >
-                    {getInitials(member.name)}
+                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold text-white ${member.avatar_url ? "" : avatarColors[i % avatarColors.length]}`}>
+                    {member.avatar_url ? (
+                      <img src={member.avatar_url} alt={member.name} className="h-full w-full object-cover" />
+                    ) : (
+                      getInitials(member.name)
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {member.name}
                     </p>
+                    {member.department && (
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">{member.department}</p>
+                    )}
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${roleColors[member.role] ?? ""}`}
                     >
