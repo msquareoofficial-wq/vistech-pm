@@ -9,8 +9,9 @@ import { ProjectMembers } from "./project-members";
 import { EstimatePanel } from "./estimate-panel";
 import { DocumentsPanel } from "./documents-panel";
 import { TasksPanel } from "./tasks-panel";
+import { GanttChart } from "./gantt-chart";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 export default async function ProjectDetailPage({
   params,
@@ -47,6 +48,7 @@ export default async function ProjectDetailPage({
       <div className="space-y-6">
         <ProjectHeader project={project} currentUser={user} />
         <PhaseTimeline phases={project.phases} />
+        <GanttChart phases={project.phases} projectStart={project.start_date?.toISOString()} projectEnd={project.end_date?.toISOString()} />
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
