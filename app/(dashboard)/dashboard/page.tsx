@@ -1,11 +1,11 @@
-// Powered By Vistech Force
+﻿// Powered By Vistech Force
 import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { DashboardStats } from "./stats";
 import { RecentProjects } from "./recent-projects";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const user = await requireAuth();
@@ -41,3 +41,4 @@ export default async function DashboardPage() {
     </DashboardLayout>
   );
 }
+

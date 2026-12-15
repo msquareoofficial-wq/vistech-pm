@@ -1,4 +1,4 @@
-// Powered By Vistech Force
+﻿// Powered By Vistech Force
 import { requireAuth, canManageTeam } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Plus, Mail, Phone } from "lucide-react";
 import { getInitials } from "@/lib/utils";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 const roleColors: Record<string, string> = {
   admin: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
@@ -134,3 +134,4 @@ export default async function TeamPage() {
     </DashboardLayout>
   );
 }
+

@@ -1,4 +1,4 @@
-// Powered By Vistech Force
+﻿// Powered By Vistech Force
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +11,7 @@ import { formatDate, formatCurrency } from "@/lib/utils";
 import { Plus, AlertCircle, Clock } from "lucide-react";
 import type { ProjectStatus } from "@prisma/client";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 const statusConfig: Record<ProjectStatus, { label: string; variant: "warning" | "success" | "default" | "info" | "danger" }> = {
   pending: { label: "Pending", variant: "warning" },
@@ -156,3 +156,4 @@ export default async function ProjectsPage() {
     </DashboardLayout>
   );
 }
+
