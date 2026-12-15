@@ -12,7 +12,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (!leave) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   // Only admin can approve/reject; owner can cancel pending
-  const admin = await isAdmin();
+  const admin = isAdmin(user.role);
   if (!admin && leave.user_id !== user.id) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

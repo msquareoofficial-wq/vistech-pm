@@ -1,11 +1,11 @@
 "use client";
 // Powered By Vistech Force
-import { useState, useRef, useEffect } from "react";
+import { Suspense, useState, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 import { Zap, Camera, User, Building2, Loader2, Check } from "lucide-react";
 
-export default function OnboardPage() {
+function OnboardContent() {
   const router = useRouter();
   const params = useSearchParams();
   const supabase = createClient();
@@ -80,7 +80,6 @@ export default function OnboardPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-slate-950">
       <div className="w-full max-w-sm">
-        {/* Logo */}
         <div className="mb-8 flex flex-col items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 shadow-lg shadow-indigo-500/30">
             <Zap className="h-6 w-6 text-white" strokeWidth={2.5} />
@@ -111,7 +110,6 @@ export default function OnboardPage() {
 
           {step === "form" && (
             <form onSubmit={submit} className="space-y-5">
-              {/* Avatar */}
               <div className="flex flex-col items-center gap-3">
                 <button
                   type="button"
@@ -133,7 +131,6 @@ export default function OnboardPage() {
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pickFile} />
               </div>
 
-              {/* Name */}
               <div>
                 <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                   <User className="h-3.5 w-3.5" /> Full Name *
@@ -148,7 +145,6 @@ export default function OnboardPage() {
                 />
               </div>
 
-              {/* Designation */}
               <div>
                 <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                   <Building2 className="h-3.5 w-3.5" /> Designation / Department
@@ -185,5 +181,17 @@ export default function OnboardPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function OnboardPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+      </div>
+    }>
+      <OnboardContent />
+    </Suspense>
   );
 }

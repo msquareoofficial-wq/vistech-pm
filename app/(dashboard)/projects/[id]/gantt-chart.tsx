@@ -2,18 +2,9 @@
 // Powered By Vistech Force
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { ProjectPhase, PhaseName } from "@prisma/client";
 
-type Phase = {
-  id: string;
-  name: string;
-  status: string;
-  planned_start: string | null;
-  planned_end: string | null;
-  actual_start: string | null;
-  actual_end: string | null;
-};
-
-const PHASE_LABELS: Record<string, string> = {
+const PHASE_LABELS: Record<PhaseName, string> = {
   discovery: "Discovery",
   scope_lock: "Scope Lock",
   wireframing: "Wireframing",
@@ -46,13 +37,20 @@ function pct(date: Date, start: Date, total: number) {
   return Math.max(0, Math.min(100, ((date.getTime() - start.getTime()) / total) * 100));
 }
 
-export function GanttChart({ phases, projectStart, projectEnd }: { phases: Phase[]; projectStart?: string | null; projectEnd?: string | null }) {
-  const phasesWithDates = phases.filter((p) => p.planned_start && p.planned_end);
+export function GanttChart({
+  phases,
+  projectStart,
+  projectEnd,
+}: {
+  phases: ProjectPhase[];
+  projectStart?: string | null;
+  projectEnd?: string | null;
+}) {
+  const phasesWithDates = phases.filter((p) => p.start_date && p.end_date);
 
   const allDates = phasesWithDates.flatMap((p) => [
-    new Date(p.planned_start!),
-    new Date(p.planned_end!),
-    p.actual_start ? new Date(p.actual_start) : null,
+    new Date(p.start_date!),
+    new Date(p.end_date!),
     p.actual_end ? new Date(p.actual_end) : null,
   ]).filter(Boolean) as Date[];
 
@@ -62,14 +60,15 @@ export function GanttChart({ phases, projectStart, projectEnd }: { phases: Phase
   const hasData = allDates.length > 0;
 
   const rangeStart = hasData ? new Date(Math.min(...allDates.map((d) => d.getTime()))) : new Date();
-  const rangeEnd = hasData ? new Date(Math.max(...allDates.map((d) => d.getTime()))) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  const rangeEnd = hasData
+    ? new Date(Math.max(...allDates.map((d) => d.getTime())))
+    : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
   rangeStart.setDate(rangeStart.getDate() - 7);
   rangeEnd.setDate(rangeEnd.getDate() + 7);
 
   const totalMs = rangeEnd.getTime() - rangeStart.getTime();
   const weeks = getWeeks(rangeStart, rangeEnd);
-
   const today = new Date();
   const todayPct = pct(today, rangeStart, totalMs);
 
@@ -107,25 +106,29 @@ export function GanttChart({ phases, projectStart, projectEnd }: { phases: Phase
           <div className="space-y-2 pt-3">
             {phases.map((phase) => {
               const colors = STATUS_COLORS[phase.status] ?? STATUS_COLORS.not_started;
-              const hasPlanned = phase.planned_start && phase.planned_end;
-              const hasActual = phase.actual_start;
+              const hasPlanned = phase.start_date && phase.end_date;
 
-              const plannedLeft = hasPlanned ? pct(new Date(phase.planned_start!), rangeStart, totalMs) : 0;
+              const plannedLeft = hasPlanned ? pct(new Date(phase.start_date!), rangeStart, totalMs) : 0;
               const plannedWidth = hasPlanned
-                ? pct(new Date(phase.planned_end!), rangeStart, totalMs) - plannedLeft
+                ? pct(new Date(phase.end_date!), rangeStart, totalMs) - plannedLeft
                 : 0;
 
-              const actualLeft = hasActual ? pct(new Date(phase.actual_start!), rangeStart, totalMs) : 0;
               const actualEnd = phase.actual_end ? new Date(phase.actual_end) : new Date();
-              const actualWidth = hasActual ? pct(actualEnd, rangeStart, totalMs) - actualLeft : 0;
+              const hasActual = !!phase.actual_end || phase.status === "in_progress";
+              const actualLeft = hasPlanned ? plannedLeft : 0;
+              const actualWidth = hasActual && hasPlanned
+                ? pct(actualEnd, rangeStart, totalMs) - actualLeft
+                : 0;
 
               return (
                 <div key={phase.id} className="flex items-center gap-2">
                   <div className="w-32 shrink-0">
                     <p className="truncate text-xs font-medium text-slate-700 dark:text-slate-300">
-                      {PHASE_LABELS[phase.name] ?? phase.name}
+                      {PHASE_LABELS[phase.phase_name]}
                     </p>
-                    <p className={`text-xs capitalize ${colors.text}`}>{phase.status.replace("_", " ")}</p>
+                    <p className={`text-xs capitalize ${colors.text}`}>
+                      {phase.status.replace("_", " ")}
+                    </p>
                   </div>
                   <div className="relative flex-1 h-8">
                     {/* Grid lines */}
@@ -145,7 +148,7 @@ export function GanttChart({ phases, projectStart, projectEnd }: { phases: Phase
                     )}
 
                     {/* Actual bar */}
-                    {hasActual && (
+                    {hasActual && hasPlanned && (
                       <div
                         className={`absolute bottom-1 h-2.5 rounded-full ${colors.bar}`}
                         style={{ left: `${actualLeft}%`, width: `${Math.max(actualWidth, 0.5)}%` }}
