@@ -1,13 +1,24 @@
-// Powered By Vistech Force — Temp route, delete after use
+// Powered By Vistech Force — Temp diagnostic route, delete after use
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-server";
 
 export async function GET() {
   const admin = await createAdminClient();
-  const { data, error } = await admin.auth.admin.updateUserById(
-    "d61c7e79-0ceb-44bf-acf7-ef01adf87e95",
-    { password: "Admin@VF2024!", email_confirm: true }
-  );
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ success: true, email: data.user?.email });
+
+  // Test signInWithPassword from server
+  const { data, error: signInErr } = await admin.auth.signInWithPassword({
+    email: "admin@vistechforce.com",
+    password: "Admin@VF2024!",
+  });
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "MISSING";
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "MISSING";
+
+  return NextResponse.json({
+    server_signin: signInErr ? signInErr.message : "OK",
+    user_email: data?.user?.email ?? null,
+    url_prefix: url.substring(0, 30),
+    key_prefix: key.substring(0, 20),
+    key_charcode_0: key.charCodeAt(0),
+  });
 }
