@@ -1,5 +1,16 @@
 # Vistech Force — Project OS · DEVLOG
 
+## Sprint 6 — 2026-12-15
+
+### Bug Fix — 404 on Reports/Documents/Leaves
+- Root cause: `cacheComponents: true` in next.config.ts was incompatible with `export const dynamic = "force-dynamic"`, causing build failure for those pages
+- Removed `cacheComponents` and `partialPrefetching` from next.config.ts
+- Fixed `isAdmin()` called without required `role` argument in leaves page and API route
+- Fixed GanttChart Phase type mismatch — updated to use correct Prisma field names (`phase_name`, `start_date`, `end_date` instead of custom names)
+- Fixed `/onboard` prerender error — wrapped `useSearchParams()` component in Suspense boundary
+
+---
+
 ## Sprint 5 — 2026-12-15
 
 ### Team Invite + Onboarding
