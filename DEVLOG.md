@@ -1,0 +1,53 @@
+# Vistech Force — Project OS · DEVLOG
+
+## Sprint 3 — 2026-12-15
+
+### Auth Fix
+- Fixed login issue: Vercel env vars had BOM character (0xFEFF) causing Prisma + Supabase auth failures
+- Re-set DATABASE_URL, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY on Vercel via CLI
+- Admin user recreated with correct email: admin@vistechforce.com
+
+### New Pages
+- `/leaves` — Leave calendar: apply, approve/reject, cancel, stats
+- `/reports` — Analytics: project status, task completion, priority breakdown, KPIs
+- `/settings` — Profile editor: name, phone, department, hourly rates (PKR + USD)
+- `/documents` — Global document browser: all AI-generated docs across projects
+
+### New APIs
+- `POST /api/leaves` — Apply for leave
+- `GET /api/leaves` — List leaves (admin: all, user: own)
+- `PATCH /api/leaves/[id]` — Approve / reject / update
+- `DELETE /api/leaves/[id]` — Cancel leave
+- `POST /api/projects/check-overdue` — Auto-mark overdue projects
+- `PATCH /api/profile` — Update user profile
+
+### Cleanup
+- Removed temp reset-pass route
+- Fixed login placeholder typo (visteachforce → vistechforce)
+
+---
+
+## Sprint 2 — 2026-12-15
+
+### Project Detail Page
+- Phase timeline with click-to-advance
+- Tasks panel (create, assign, status update)
+- Project members panel
+- Estimate panel (AI + manual)
+- Documents panel (15 AI document types via Claude claude-sonnet-5-5)
+
+### AI APIs
+- `POST /api/ai/documents` — Generate 1 of 15 doc types
+- `POST /api/ai/analyze` — Analyze proposal, return cost estimate PKR/USD
+
+---
+
+## Sprint 1 — 2026-12-15
+
+### Foundation
+- Next.js 16 + Supabase Auth + Prisma 5 + Tailwind v4
+- 13 DB tables via Prisma schema
+- Login page, proxy.ts (middleware), DashboardLayout
+- Dashboard, Projects list, Team page
+- Vercel deployment: https://vistech-pm.vercel.app
+- GitHub: https://github.com/msquareoofficial-wq/vistech-pm
