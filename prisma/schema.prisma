@@ -1,0 +1,357 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  admin
+  production_head
+  it_head
+  creative_head
+  developer
+  designer
+  smm
+  marketer
+}
+
+enum ProjectStatus {
+  pending
+  active
+  hold
+  delivered
+  overdue
+}
+
+enum ProjectPriority {
+  low
+  medium
+  high
+  critical
+}
+
+enum PhaseStatus {
+  not_started
+  in_progress
+  completed
+  skipped
+}
+
+enum PhaseName {
+  discovery
+  scope_lock
+  wireframing
+  figma_design
+  alpha
+  beta
+  uat
+  delivered
+}
+
+enum TaskStatus {
+  todo
+  in_progress
+  review
+  done
+  blocked
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+  critical
+}
+
+enum DocType {
+  project_charter
+  brd
+  srs
+  frd
+  tsd
+  sdd
+  ddd
+  api_docs
+  wireframe_spec
+  ui_ux_brief
+  test_plan
+  test_cases
+  uat_plan
+  deployment_plan
+  closure_report
+}
+
+enum Currency {
+  PKR
+  USD
+}
+
+enum LeaveType {
+  annual
+  sick
+  casual
+  public_holiday
+}
+
+enum LeaveStatus {
+  pending
+  approved
+  rejected
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String
+  role            UserRole
+  avatar_url      String?
+  department      String?
+  phone           String?
+  is_active       Boolean  @default(true)
+  hourly_rate_pkr Float    @default(0)
+  hourly_rate_usd Float    @default(0)
+  supabase_id     String?  @unique
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  projects_created  Project[]        @relation("ProjectCreator")
+  project_members   ProjectMember[]
+  tasks_assigned    Task[]           @relation("TaskAssignee")
+  tasks_created     Task[]           @relation("TaskCreator")
+  comments          Comment[]
+  notifications     Notification[]
+  audit_logs        AuditLog[]
+  leaves            LeaveCalendar[]
+  time_adjustments  TimeAdjustment[] @relation("AdjustedBy")
+
+  @@map("users")
+}
+
+model Project {
+  id              String          @id @default(cuid())
+  name            String
+  client_name     String
+  client_email    String?
+  client_phone    String?
+  description     String?
+  proposal_text   String?         @db.Text
+  status          ProjectStatus   @default(pending)
+  priority        ProjectPriority @default(medium)
+  start_date      DateTime?
+  end_date        DateTime?
+  deadline        DateTime?
+  is_overdue      Boolean         @default(false)
+  estimated_hours Float           @default(0)
+  actual_hours    Float           @default(0)
+  budget_pkr      Float           @default(0)
+  budget_usd      Float           @default(0)
+  currency        Currency        @default(PKR)
+  project_type    String?
+  tech_stack      String[]        @default([])
+  tags            String[]        @default([])
+  notes           String?         @db.Text
+  created_by      String
+  creator         User            @relation("ProjectCreator", fields: [created_by], references: [id])
+  created_at      DateTime        @default(now())
+  updated_at      DateTime        @updatedAt
+
+  phases           ProjectPhase[]
+  members          ProjectMember[]
+  tasks            Task[]
+  documents        Document[]
+  estimates        Estimate[]
+  comments         Comment[]
+  notifications    Notification[]
+  time_adjustments TimeAdjustment[]
+
+  @@map("projects")
+}
+
+model ProjectPhase {
+  id          String      @id @default(cuid())
+  project_id  String
+  project     Project     @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  phase_name  PhaseName
+  status      PhaseStatus @default(not_started)
+  start_date  DateTime?
+  end_date    DateTime?
+  actual_end  DateTime?
+  notes       String?     @db.Text
+  order_index Int
+  created_at  DateTime    @default(now())
+  updated_at  DateTime    @updatedAt
+
+  tasks Task[]
+
+  @@unique([project_id, phase_name])
+  @@map("project_phases")
+}
+
+model ProjectMember {
+  id              String    @id @default(cuid())
+  project_id      String
+  project         Project   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user_id         String
+  user            User      @relation(fields: [user_id], references: [id])
+  role_in_project String?
+  allocation_pct  Float     @default(100)
+  start_date      DateTime?
+  end_date        DateTime?
+  created_at      DateTime  @default(now())
+
+  @@unique([project_id, user_id])
+  @@map("project_members")
+}
+
+model Task {
+  id              String        @id @default(cuid())
+  project_id      String
+  project         Project       @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  phase_id        String?
+  phase           ProjectPhase? @relation(fields: [phase_id], references: [id])
+  title           String
+  description     String?       @db.Text
+  assigned_to     String?
+  assignee        User?         @relation("TaskAssignee", fields: [assigned_to], references: [id])
+  created_by      String
+  creator         User          @relation("TaskCreator", fields: [created_by], references: [id])
+  estimated_hours Float         @default(0)
+  actual_hours    Float         @default(0)
+  status          TaskStatus    @default(todo)
+  priority        TaskPriority  @default(medium)
+  due_date        DateTime?
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+
+  time_adjustments TimeAdjustment[]
+
+  @@map("tasks")
+}
+
+model Document {
+  id              String    @id @default(cuid())
+  project_id      String
+  project         Project   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  doc_type        DocType
+  title           String
+  content         String?   @db.Text
+  generated_by_ai Boolean   @default(false)
+  file_url        String?
+  version         Int       @default(1)
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  @@map("documents")
+}
+
+model Estimate {
+  id             String   @id @default(cuid())
+  project_id     String
+  project        Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  ai_breakdown   Json?
+  frontend_hours Float    @default(0)
+  backend_hours  Float    @default(0)
+  database_hours Float    @default(0)
+  design_hours   Float    @default(0)
+  qa_hours       Float    @default(0)
+  pm_hours       Float    @default(0)
+  total_hours    Float    @default(0)
+  timeline_weeks Float    @default(0)
+  cost_pkr       Float    @default(0)
+  cost_usd       Float    @default(0)
+  buffer_pct     Float    @default(20)
+  margin_pct     Float    @default(25)
+  created_at     DateTime @default(now())
+
+  @@map("estimates")
+}
+
+model TimeAdjustment {
+  id             String   @id @default(cuid())
+  project_id     String
+  project        Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  task_id        String?
+  task           Task?    @relation(fields: [task_id], references: [id])
+  user_id        String
+  original_hours Float
+  adjusted_hours Float
+  reason         String
+  adjusted_by    String
+  adjuster       User     @relation("AdjustedBy", fields: [adjusted_by], references: [id])
+  created_at     DateTime @default(now())
+
+  @@map("time_adjustments")
+}
+
+model RateCard {
+  id             String    @id @default(cuid())
+  role           UserRole
+  hourly_pkr     Float
+  hourly_usd     Float
+  effective_from DateTime  @default(now())
+  effective_to   DateTime?
+  created_at     DateTime  @default(now())
+
+  @@map("rate_cards")
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  project_id String
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user_id    String
+  user       User     @relation(fields: [user_id], references: [id])
+  content    String   @db.Text
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("comments")
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  user_id    String
+  user       User     @relation(fields: [user_id], references: [id])
+  project_id String?
+  project    Project? @relation(fields: [project_id], references: [id])
+  title      String
+  message    String
+  type       String
+  is_read    Boolean  @default(false)
+  created_at DateTime @default(now())
+
+  @@map("notifications")
+}
+
+model LeaveCalendar {
+  id         String      @id @default(cuid())
+  user_id    String
+  user       User        @relation(fields: [user_id], references: [id])
+  start_date DateTime
+  end_date   DateTime
+  leave_type LeaveType
+  status     LeaveStatus @default(pending)
+  reason     String?
+  created_at DateTime    @default(now())
+
+  @@map("leave_calendar")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  user_id    String?
+  user       User?    @relation(fields: [user_id], references: [id])
+  action     String
+  table_name String
+  record_id  String?
+  old_data   Json?
+  new_data   Json?
+  ip_address String?
+  created_at DateTime @default(now())
+
+  @@map("audit_logs")
+}
