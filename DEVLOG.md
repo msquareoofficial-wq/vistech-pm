@@ -1,5 +1,16 @@
 # Vistech Force — Project OS · DEVLOG
 
+## Sprint 5 — 2026-12-15
+
+### Team Invite + Onboarding
+- Invite flow: admin sends invite by email + role only (no password)
+- `/onboard` page: member sets name, designation, uploads profile photo (DP)
+- Avatar upload API → Supabase Storage `avatars` bucket (public)
+- Team card: shows real DP photo, name, designation, role badge
+- Proxy updated: `/onboard` added to PUBLIC_PATHS
+
+---
+
 ## Sprint 4 — 2026-12-15
 
 ### Speed + Gantt
