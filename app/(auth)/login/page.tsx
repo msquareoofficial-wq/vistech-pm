@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 // Powered By Vistech Force
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -48,7 +48,7 @@ export default function LoginPage() {
               Vistech Force
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Project OS — Sign in to continue
+              Project OS â€” Sign in to continue
             </p>
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function LoginPage() {
             <Input
               label="Email address"
               type="email"
-              placeholder="you@visteachforce.com"
+              placeholder="you@vistechforce.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -69,7 +69,7 @@ export default function LoginPage() {
             <Input
               label="Password"
               type="password"
-              placeholder="••••••••"
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -100,3 +100,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+
