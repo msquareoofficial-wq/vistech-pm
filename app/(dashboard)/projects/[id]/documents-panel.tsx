@@ -37,6 +37,7 @@ export function DocumentsPanel({
 }) {
   const router = useRouter();
   const [generating, setGenerating] = useState<DocType | null>(null);
+  const [generatingAll, setGeneratingAll] = useState(false);
   const [preview, setPreview] = useState<Document | null>(null);
 
   const docMap = new Map(documents.map((d) => [d.doc_type, d]));
@@ -44,17 +45,31 @@ export function DocumentsPanel({
   async function generateDoc(docType: DocType) {
     setGenerating(docType);
     try {
-      const res = await fetch(`/api/ai/documents`, {
+      await fetch(`/api/ai/documents`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project_id: projectId, doc_type: docType }),
       });
-      if (res.ok) {
-        router.refresh();
-      }
+      router.refresh();
     } finally {
       setGenerating(null);
     }
+  }
+
+  async function generateAll() {
+    setGeneratingAll(true);
+    const pending = DOC_TYPES.filter(({ type }) => !docMap.has(type));
+    for (const { type } of pending) {
+      setGenerating(type);
+      await fetch(`/api/ai/documents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_id: projectId, doc_type: type }),
+      });
+    }
+    setGenerating(null);
+    setGeneratingAll(false);
+    router.refresh();
   }
 
   function downloadDoc(doc: Document) {
@@ -80,6 +95,21 @@ export function DocumentsPanel({
                 {generatedCount}/15 generated
               </span>
             </CardTitle>
+            {generatedCount < 15 && (
+              <Button
+                size="sm"
+                onClick={generateAll}
+                disabled={generatingAll || generating !== null}
+                className="gap-1.5"
+              >
+                {generatingAll ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                {generatingAll ? "Generating..." : "Generate All"}
+              </Button>
+            )}
           </div>
         </CardHeader>
         <CardContent className="pt-0">
