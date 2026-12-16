@@ -93,56 +93,46 @@ export function PhaseTimeline({ phases }: { phases: ProjectPhase[] }) {
       </div>
 
       {/* Phases — full width */}
-      <div className="flex w-full items-start justify-between">
+      <div className="relative flex w-full items-start justify-between">
+        {/* Background line — spans full width at circle center (top-5 = 20px = half of h-10) */}
+        <div className="absolute left-0 right-0 top-5 h-0.5 bg-slate-200 dark:bg-slate-700" />
+
         {phases.map((phase, i) => {
           const isCompleted = phase.status === "completed";
           const isActive = phase.status === "in_progress";
-          const isLast = i === phases.length - 1;
 
           return (
-            <div key={phase.id} className="flex flex-1 items-center">
-              {/* Circle + label */}
-              <div className="flex flex-col items-center w-full">
-                <button
-                  onClick={() => openPhase(phase)}
-                  title={phaseLabels[phase.phase_name]}
-                  className="group flex flex-col items-center gap-2 outline-none"
-                >
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-bold transition-all group-hover:scale-110 group-hover:shadow-md ${
-                      isCompleted
-                        ? "border-green-500 bg-green-500 text-white"
-                        : isActive
-                        ? "border-indigo-500 bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-900/50"
-                        : open === phase.id
-                        ? "border-indigo-400 bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30"
-                        : "border-slate-200 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-900 group-hover:border-indigo-300 group-hover:text-indigo-500"
-                    }`}
-                  >
-                    {isCompleted ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
-                  </div>
-                  <span
-                    className={`text-center text-[11px] font-medium leading-tight ${
-                      isCompleted
-                        ? "text-green-600 dark:text-green-400"
-                        : isActive
-                        ? "text-indigo-600 dark:text-indigo-400"
-                        : "text-slate-400 dark:text-slate-500"
-                    }`}
-                  >
-                    {phaseLabels[phase.phase_name]}
-                  </span>
-                </button>
-              </div>
-
-              {/* Connector line */}
-              {!isLast && (
+            <div key={phase.id} className="relative z-10 flex flex-1 flex-col items-center">
+              <button
+                onClick={() => openPhase(phase)}
+                title={phaseLabels[phase.phase_name]}
+                className="group flex flex-col items-center gap-2 outline-none"
+              >
                 <div
-                  className={`mx-1 mt-[-18px] h-0.5 w-full shrink-0 rounded-full ${
-                    isCompleted ? "bg-green-400" : "bg-slate-200 dark:bg-slate-700"
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-bold transition-all group-hover:scale-110 group-hover:shadow-md ${
+                    isCompleted
+                      ? "border-green-500 bg-green-500 text-white"
+                      : isActive
+                      ? "border-indigo-500 bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-900/50"
+                      : open === phase.id
+                      ? "border-indigo-400 bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30"
+                      : "border-slate-200 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-900 group-hover:border-indigo-300 group-hover:text-indigo-500"
                   }`}
-                />
-              )}
+                >
+                  {isCompleted ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
+                </div>
+                <span
+                  className={`text-center text-[11px] font-medium leading-tight ${
+                    isCompleted
+                      ? "text-green-600 dark:text-green-400"
+                      : isActive
+                      ? "text-indigo-600 dark:text-indigo-400"
+                      : "text-slate-400 dark:text-slate-500"
+                  }`}
+                >
+                  {phaseLabels[phase.phase_name]}
+                </span>
+              </button>
             </div>
           );
         })}
