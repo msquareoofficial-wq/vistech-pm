@@ -7,7 +7,6 @@ import { ProjectHeader } from "./project-header";
 import { PhaseTimeline } from "./phase-timeline";
 import { ProjectMembers } from "./project-members";
 import { EstimatePanel } from "./estimate-panel";
-import { DocumentsPanel } from "./documents-panel";
 import { TasksPanel } from "./tasks-panel";
 import { GanttChart } from "./gantt-chart";
 
@@ -27,7 +26,6 @@ export default async function ProjectDetailPage({
       phases: { orderBy: { order_index: "asc" } },
       members: { include: { user: true } },
       estimates: { orderBy: { created_at: "desc" }, take: 1 },
-      documents: { orderBy: { created_at: "desc" } },
       tasks: {
         orderBy: { created_at: "desc" },
         include: { assignee: true },
@@ -57,11 +55,6 @@ export default async function ProjectDetailPage({
               projectId={project.id}
               currentUserId={user.id}
               teamMembers={teamMembers}
-            />
-            <DocumentsPanel
-              documents={project.documents}
-              projectId={project.id}
-              projectName={project.name}
             />
           </div>
           <div className="space-y-6">
