@@ -1,5 +1,14 @@
 # Vistech Force — Project OS · DEVLOG
 
+## Sprint 7 — 2026-12-19
+
+### Performance Fixes
+- Added `connection_limit=1` to DATABASE_URL — prevents Prisma from creating multiple connections per serverless invocation with PgBouncer
+- Project detail page: `project.findUnique` + `user.findMany` now run in parallel via `Promise.all`
+- Dashboard page: all 5 DB queries (4 counts + recentProjects) now run in one `Promise.all`
+
+---
+
 ## Sprint 6 — 2026-12-15
 
 ### Bug Fix — 404 on Reports/Documents/Leaves

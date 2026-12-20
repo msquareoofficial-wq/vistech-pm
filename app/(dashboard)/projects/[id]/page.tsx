@@ -20,26 +20,27 @@ export default async function ProjectDetailPage({
   const { id } = await params;
   const user = await requireAuth();
 
-  const project = await prisma.project.findUnique({
-    where: { id },
-    include: {
-      phases: { orderBy: { order_index: "asc" } },
-      members: { include: { user: true } },
-      estimates: { orderBy: { created_at: "desc" }, take: 1 },
-      tasks: {
-        orderBy: { created_at: "desc" },
-        include: { assignee: true },
+  const [project, teamMembers] = await Promise.all([
+    prisma.project.findUnique({
+      where: { id },
+      include: {
+        phases: { orderBy: { order_index: "asc" } },
+        members: { include: { user: true } },
+        estimates: { orderBy: { created_at: "desc" }, take: 1 },
+        tasks: {
+          orderBy: { created_at: "desc" },
+          include: { assignee: true },
+        },
+        creator: true,
       },
-      creator: true,
-    },
-  });
+    }),
+    prisma.user.findMany({
+      where: { is_active: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
 
   if (!project) notFound();
-
-  const teamMembers = await prisma.user.findMany({
-    where: { is_active: true },
-    orderBy: { name: "asc" },
-  });
 
   return (
     <DashboardLayout user={user} title={project.name}>
