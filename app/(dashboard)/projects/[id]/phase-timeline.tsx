@@ -93,20 +93,26 @@ export function PhaseTimeline({ phases }: { phases: ProjectPhase[] }) {
       </div>
 
       {/* Phases — full width */}
-      <div className="relative flex w-full items-start justify-between">
-        {/* Background line — spans full width at circle center (top-5 = 20px = half of h-10) */}
-        <div className="absolute left-0 right-0 top-5 h-0.5 bg-slate-200 dark:bg-slate-700" />
+      <div className="relative flex w-full items-start">
 
         {phases.map((phase, i) => {
           const isCompleted = phase.status === "completed";
           const isActive = phase.status === "in_progress";
 
           return (
-            <div key={phase.id} className="relative z-10 flex flex-1 flex-col items-center">
+            <div key={phase.id} className="relative flex flex-1 flex-col items-center">
+              {/* Left half-line (connects to previous circle) */}
+              {i > 0 && (
+                <div className="absolute left-0 right-1/2 top-5 h-0.5 bg-slate-200 dark:bg-slate-700" />
+              )}
+              {/* Right half-line (connects to next circle) */}
+              {i < phases.length - 1 && (
+                <div className="absolute left-1/2 right-0 top-5 h-0.5 bg-slate-200 dark:bg-slate-700" />
+              )}
               <button
                 onClick={() => openPhase(phase)}
                 title={phaseLabels[phase.phase_name]}
-                className="group flex flex-col items-center gap-2 outline-none"
+                className="group relative z-10 flex flex-col items-center gap-2 outline-none"
               >
                 <div
                   className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-bold transition-all group-hover:scale-110 group-hover:shadow-md ${
